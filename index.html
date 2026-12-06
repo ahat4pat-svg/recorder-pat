@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="fr-CA">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Recorder Pat">
+  <meta name="theme-color" content="#0c0c0e">
+  <meta name="description" content="Enregistreur rapide. Un tap pour enregistrer, les prises se classent toutes seules.">
+  <title>Recorder Pat</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <header class="top">
+      <h1>Recorder Pat</h1>
+      <div id="drive-status" class="drive-status" hidden></div>
+    </header>
+
+    <section class="stage">
+      <p id="timer" class="timer" aria-live="polite">00:00</p>
+      <button type="button" id="rec-btn" class="rec-btn" aria-label="Enregistrer">
+        <span class="rec-shape" aria-hidden="true"></span>
+      </button>
+      <p id="rec-hint" class="hint">Touche pour enregistrer</p>
+      <p id="perm-error" class="error" hidden></p>
+    </section>
+
+    <section class="takes-wrap">
+      <h2>Tes prises</h2>
+      <div id="takes-list"></div>
+      <details id="archives-block" class="archives">
+        <summary>Archives <span id="archives-count"></span></summary>
+        <div id="archives-list"></div>
+      </details>
+    </section>
+
+    <p id="install-tip" class="install-tip" hidden>
+      Pour le garder sous la main : Partage → Sur l’écran d’accueil.
+      <button type="button" id="dismiss-tip" class="text-btn">OK</button>
+    </p>
+  </div>
+
+  <div id="modal" class="modal" hidden>
+    <div class="modal-card" role="dialog" aria-labelledby="modal-title">
+      <h3 id="modal-title">Note</h3>
+      <p id="modal-text" class="modal-text" hidden></p>
+      <input id="modal-input" type="text" maxlength="80" enterkeyhint="done" autocomplete="off">
+      <div class="modal-actions">
+        <button type="button" id="modal-cancel" class="btn-ghost">Annuler</button>
+        <button type="button" id="modal-ok" class="btn-solid">Enregistrer</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="config.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
