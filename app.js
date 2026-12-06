@@ -38,14 +38,14 @@
   let audioEl = null;
   let playingId = null;
   let uploadBusy = false;
-  let cachedFolderId = localStorage.getItem("recorderPat.folderId") || "";
+  let cachedFolderId = localStorage.getItem("recorderPat.folderId.jams") || "";
   let oauthState = "";
 
   function config() {
     return {
       driveFolderId: (cfg.driveFolderId || cachedFolderId || "").trim(),
       googleClientId: (cfg.googleClientId || "").trim(),
-      driveFolderName: cfg.driveFolderName || "Jam",
+      driveFolderName: cfg.driveFolderName || "Jams",
       driveParentName: cfg.driveParentName || "Studio",
     };
   }
@@ -708,9 +708,15 @@
       `name = '${c.driveFolderName}' and mimeType = 'application/vnd.google-apps.folder' and '${parent.id}' in parents and trashed = false`
     );
     let folder = kids[0];
-    if (!folder) folder = await driveCreateFolder(c.driveFolderName, parent.id);
+    // Ne jamais créer un dossier « Jam » (faute de frappe). Seulement « Jams », et seulement s'il manque.
+    if (!folder) {
+      if (c.driveFolderName === "Jam") {
+        throw new Error("folder-name-blocked");
+      }
+      folder = await driveCreateFolder(c.driveFolderName, parent.id);
+    }
     cachedFolderId = folder.id;
-    localStorage.setItem("recorderPat.folderId", folder.id);
+    localStorage.setItem("recorderPat.folderId.jams", folder.id);
     return folder.id;
   }
 
@@ -821,7 +827,7 @@
   window.addEventListener("online", () => processUploadQueue());
 
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js").catch(() => {});
+    navigator.serviceWorker.register("./sw.js?v=2").catch(() => {});
   }
 
   consumeOAuthHash();

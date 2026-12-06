@@ -2,7 +2,7 @@
 
 Enregistreur rapide en page web (PWA). À ouvrir dans Safari, puis à ajouter sur l’écran d’accueil. Aucun App Store.
 
-Un gros bouton pour enregistrer. Chaque prise est sauvée tout de suite sur l’appareil, classée par date, et envoyée vers Google Drive (dossier configuré, par défaut Studio/Jam) une fois la connexion Google faite.
+Un gros bouton pour enregistrer. Chaque prise est sauvée tout de suite sur l’appareil, classée par date, et envoyée vers Google Drive (dossier configuré, par défaut Studio/Jams) une fois la connexion Google faite. Nom de fichier : YYYY-MM-DD_HHhMM_Jams.m4a.
 
 ## Réglage Drive
 
