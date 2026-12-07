@@ -518,8 +518,8 @@
     add(playLabel, () => togglePlay(take.id));
     add("Note", () => renameTake(take.id));
     add("Partager", () => shareTake(take.id));
-    if (take.uploadStatus === "error" || (take.uploadStatus === "pending" && getAccessToken())) {
-      add("Renvoyer", () => retryUpload(take.id));
+    if (take.uploadStatus !== "sent") {
+      add("Renvoyer au Drive", () => retryUpload(take.id));
     }
     if (archived) {
       add("Restaurer", () => restoreTake(take.id));
@@ -744,6 +744,17 @@
     return res.json();
   }
 
+  async function resetStaleUploads() {
+    const takes = await allTakes();
+    for (const take of takes) {
+      if (take.uploadStatus === "uploading") {
+        take.uploadStatus = "pending";
+        take.driveError = null;
+        await putTake(take);
+      }
+    }
+  }
+
   async function retryUpload(id) {
     const take = await getTake(id);
     if (!take) return;
@@ -759,15 +770,15 @@
   }
 
   async function processUploadQueue() {
-    if (uploadBusy) return;
+    if (!db || uploadBusy) return;
     if (!config().googleClientId || !getAccessToken() || !navigator.onLine) {
-      await render();
+      try { if (db) await render(); } catch (_) {}
       return;
     }
     uploadBusy = true;
     try {
       const takes = await allTakes();
-      const pending = takes.filter((t) => t.uploadStatus === "pending" || t.uploadStatus === "error");
+      const pending = takes.filter((t) => t.uploadStatus !== "sent");
       for (const item of pending) {
         const take = await getTake(item.id);
         if (!take || take.uploadStatus === "sent") continue;
@@ -822,12 +833,16 @@
     if (ev.key === "Enter") el.modalOk.click();
   });
 
-  document.addEventListener("visibilitychange", handleVisibilitySave);
+  document.addEventListener("visibilitychange", () => {
+    handleVisibilitySave();
+    if (document.visibilityState === "visible") processUploadQueue();
+  });
   window.addEventListener("pagehide", handleVisibilitySave);
+  window.addEventListener("pageshow", () => processUploadQueue());
   window.addEventListener("online", () => processUploadQueue());
 
   if ("serviceWorker" in navigator) {
-    navigator.serviceWorker.register("./sw.js?v=2").catch(() => {});
+    navigator.serviceWorker.register("./sw.js?v=3").catch(() => {});
   }
 
   consumeOAuthHash();
@@ -839,6 +854,7 @@
       }
     } catch (_) {}
     db = await openDb();
+    await resetStaleUploads();
     maybeShowInstallTip();
     await render();
     await processUploadQueue();
